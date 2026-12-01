@@ -4,7 +4,6 @@
 δεδομένα μετοχών: περιγραφική στατιστική, βελτιστοποίηση μέσου-διακύμανσης, CAPM/GRS, backtest
 εκτός δείγματος και στρατηγικές momentum.
 
-
 > Συγγραφέας: Zisis Akrivos
 
 ## Τι κάνει
@@ -18,12 +17,13 @@
 ## Γρήγορη εκκίνηση
 
 ```bash
+pip install -r requirements.txt
 python equity_portfolio_analysis.py --demo        # συνθετικά δεδομένα
 python equity_portfolio_analysis.py --selftest    # ενσωματωμένοι έλεγχοι
 python equity_portfolio_analysis.py --data data/to_arxeio_sou.xlsx
 ```
 
-Τα πακέτα που λείπουν εγκαθίστανται αυτόματα. Τα αποτελέσματα (CSV, `summary.json`, γραφήματα)
+Τα αποτελέσματα (CSV, `summary.json`, γραφήματα)
 αποθηκεύονται στον φάκελο `results/`.
 
 ## Σημαντικές παρατηρήσεις
@@ -41,6 +41,6 @@ MIT
 
 Τα γραφήματα προέρχονται από το `--demo` (τυχαία δεδομένα), **όχι** από πραγματικά δεδομένα αγοράς.
 
-![Απόδοση εκτός δείγματος](docs/q4_oos_cumulative.png)
-![Security Market Line](docs/q2_sml.png)
-![Momentum δεκατημόρια](docs/q5_momentum.png)
+![Απόδοση εκτός δείγματος](q4_oos_cumulative.png)
+![Security Market Line](q2_sml.png)
+![Momentum δεκατημόρια](q5_momentum.png)
