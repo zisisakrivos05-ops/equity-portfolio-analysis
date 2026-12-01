@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 Zisis. Released under the MIT License
-# (the LICENSE file is written by:  python equity_portfolio_analysis.py --init-repo).
+# Copyright (c) 2026 Zisis Akrivos. Released under the MIT License (see LICENSE).
 """
 Equity Portfolio Analysis
 =========================
@@ -21,12 +20,11 @@ Input
 Excel workbook with sheets  STOCKS (metadata), market_cap, returns
 (first column = dates, one column per ticker, returns as decimals: 0.05 = 5%).
 
-Usage  (missing packages are installed automatically on first run)
+Usage  (install dependencies first: pip install -r requirements.txt)
 -----
     python equity_portfolio_analysis.py --data data/your_file.xlsx
     python equity_portfolio_analysis.py --demo          # synthetic data, no private file needed
     python equity_portfolio_analysis.py --selftest      # run built-in sanity tests
-    python equity_portfolio_analysis.py --init-repo   # write README, LICENSE, .gitignore...
 
 Methodological notes
 --------------------
@@ -51,42 +49,6 @@ import sys
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
-
-
-# ------------------------------------------------------------------ dependency bootstrap
-REQUIRED = {"numpy": "numpy", "pandas": "pandas", "scipy": "scipy",
-            "matplotlib": "matplotlib", "openpyxl": "openpyxl"}      # import name -> pip name
-
-
-def ensure_dependencies(required: dict[str, str] = REQUIRED) -> None:
-    """Install any missing third-party package automatically (set EQPORT_NO_AUTOINSTALL=1 to disable)."""
-    import importlib.util
-    import os
-    import subprocess
-
-    missing = [pip for mod, pip in required.items() if importlib.util.find_spec(mod) is None]
-    if not missing:
-        return
-    manual = f'"{sys.executable}" -m pip install {" ".join(missing)}'
-    if os.environ.get("EQPORT_NO_AUTOINSTALL"):
-        sys.exit(f"Missing packages: {', '.join(missing)}\nInstall them with:\n  {manual}")
-
-    print(f"[setup] Missing packages: {', '.join(missing)}. Installing automatically (one-time)...")
-    for extra in ([], ["--user"]):                      # second attempt: per-user install
-        cmd = [sys.executable, "-m", "pip", "install", "--quiet", *extra, *missing]
-        if subprocess.run(cmd).returncode == 0:
-            importlib.invalidate_caches()
-            if all(importlib.util.find_spec(m) for m in required):
-                print("[setup] Done.\n")
-                return
-    sys.exit("\n[setup] Automatic installation failed (no internet, or a managed Python environment).\n"
-             f"Install manually with:\n  {manual}\n"
-             "If you see 'externally-managed-environment', create a virtual environment first:\n"
-             "  python3 -m venv .venv && source .venv/bin/activate   (Windows: .venv\\Scripts\\activate)\n"
-             f"  pip install {' '.join(required.values())}")
-
-
-ensure_dependencies()
 
 import matplotlib
 matplotlib.use("Agg")                       # headless-safe
@@ -563,156 +525,6 @@ def selftest() -> None:
     print("All self-tests passed.")
 
 
-# =============================================================================== REPO FILES
-README_EN = """# Equity Portfolio Analysis
-
-A reproducible, single-file Python toolkit for empirical asset-pricing and portfolio analysis on a
-monthly panel of stocks: from descriptive statistics to mean-variance optimisation, CAPM/GRS testing,
-out-of-sample backtesting and momentum sorts.
-
-> Originally written for the *Intelligent Methods for Financial Data Analysis* course (2026) and
-> refactored into a tested, documented tool. Author: @AUTHOR@
-
-## What it does
-
-| Step | Analysis | Method |
-|------|----------|--------|
-| 1 | Descriptive statistics | Mean, volatility, skewness, kurtosis, Sharpe, covariance and correlation |
-| 2 | Tangency portfolio + CAPM | Closed-form max-Sharpe weights, per-stock CAPM regressions, joint **GRS test** (exact F p-value) |
-| 3 | Out-of-sample backtest | Rolling 5-year window, annual rebalancing, drifting weights; unconstrained vs long-only tangency vs 1/N |
-| 4 | Momentum (12-1) | 10 decile portfolios, CAPM alphas, winners-minus-losers (WML), Spearman monotonicity test |
-
-## Quick start
-
-```bash
-git clone @REPO@
-cd @FOLDER@
-python equity_portfolio_analysis.py --demo        # synthetic data, no private file needed
-python equity_portfolio_analysis.py --selftest    # built-in unit tests
-python equity_portfolio_analysis.py --data data/your_file.xlsx --rf 0.03 --window-years 5
-```
-
-Missing packages are installed automatically on first run (or `pip install -r requirements.txt`).
-Outputs (CSV tables, `summary.json`, PNG figures) are written to `results/`.
-
-### Input format
-Excel workbook with sheets `STOCKS`, `market_cap` and `returns` (dates in the first column, one column
-per ticker, returns as decimals, e.g. `0.05` = 5%; percentages are detected and converted).
-
-## Methodological notes
-
-- **No look-ahead**: lagged market caps for the market proxy, momentum uses only past returns (month t-1
-  skipped), OOS weights use data up to the rebalance date. Covered by the self-tests.
-- **Missing data is not zero-filled** for estimation or ranking; the GRS test uses a balanced sub-panel.
-- **Risk-free rate** is a constant 3% p.a. (no reliable series in the data); change with `--rf`.
-- **Unconstrained mean-variance is unstable** with 50 assets and 60 observations (extreme leverage,
-  large out-of-sample losses). That is why a long-only variant and a 1/N benchmark are reported next to
-  it. A portfolio losing 100% is treated as wiped out. Optional cap: `--max-leverage`.
-- Standard errors are classical OLS (no Newey-West); a 50-stock sub-universe is illustrative, not a
-  statement about the whole market.
-
-## License
-MIT
-"""
-
-README_EL = """# Ανάλυση Χαρτοφυλακίου Μετοχών
-
-Αυτόνομο εργαλείο Python (ένα αρχείο) για εμπειρική ανάλυση τιμολόγησης περιουσιακών στοιχείων σε μηνιαία
-δεδομένα μετοχών: περιγραφική στατιστική, βελτιστοποίηση μέσου-διακύμανσης, CAPM/GRS, backtest
-εκτός δείγματος και στρατηγικές momentum.
-
-> Αρχικά φτιάχτηκε για το μάθημα *Έξυπνες Μέθοδοι Ανάλυσης Οικονομικών Δεδομένων* (2026).
-> Συγγραφέας: @AUTHOR@
-
-## Τι κάνει
-
-1. **Περιγραφική στατιστική**: μέσος, τυπική απόκλιση, ασυμμετρία, κύρτωση, Sharpe, συσχετίσεις.
-2. **Tangency χαρτοφυλάκιο + CAPM**: βάρη μέγιστου Sharpe, CAPM ανά μετοχή, κοινό τεστ **GRS**.
-3. **Backtest εκτός δείγματος**: κυλιόμενο παράθυρο 5 ετών, ετήσιο rebalancing· σύγκριση tangency χωρίς
-   περιορισμούς, long-only και 1/N.
-4. **Momentum (12-1)**: 10 δεκατημόρια, CAPM alphas, winners-minus-losers (WML), τεστ Spearman.
-
-## Γρήγορη εκκίνηση
-
-```bash
-python equity_portfolio_analysis.py --demo        # συνθετικά δεδομένα
-python equity_portfolio_analysis.py --selftest    # ενσωματωμένοι έλεγχοι
-python equity_portfolio_analysis.py --data data/to_arxeio_sou.xlsx
-```
-
-Τα πακέτα που λείπουν εγκαθίστανται αυτόματα. Τα αποτελέσματα (CSV, `summary.json`, γραφήματα)
-αποθηκεύονται στον φάκελο `results/`.
-
-## Σημαντικές παρατηρήσεις
-
-- Χωρίς look-ahead: οι έλεγχοι το επιβεβαιώνουν.
-- Τα κενά δεδομένα **δεν** αντικαθίστανται με 0 στις εκτιμήσεις.
-- Το tangency χωρίς περιορισμούς είναι ασταθές με 50 μετοχές και 60 παρατηρήσεις (ακραία μόχλευση),
-  γι' αυτό παρουσιάζονται και το long-only και το 1/N.
-- Το risk-free είναι σταθερό 3% ετησίως (`--rf` για αλλαγή).
-
-## Άδεια
-MIT
-"""
-
-GITIGNORE = """__pycache__/
-*.pyc
-.venv/
-.pytest_cache/
-.ipynb_checkpoints/
-.DS_Store
-# private / licensed data and generated outputs are never committed
-data/*
-!data/.gitkeep
-results/
-"""
-
-REQUIREMENTS = "numpy>=1.24\npandas>=2.0\nscipy>=1.10\nmatplotlib>=3.7\nopenpyxl>=3.1\n"
-
-LICENSE_MIT = """MIT License
-
-Copyright (c) @YEAR@ @AUTHOR@
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-"""
-
-
-def init_repo(folder: Path, author: str, repo_url: str) -> None:
-    """Write README (EN + EL), LICENSE, .gitignore, requirements.txt and data/ placeholder."""
-    import datetime
-    folder.mkdir(parents=True, exist_ok=True)
-    fill = lambda t: (t.replace("@AUTHOR@", author).replace("@REPO@", repo_url)
-                       .replace("@FOLDER@", repo_url.rstrip("/").split("/")[-1].removesuffix(".git"))
-                       .replace("@YEAR@", str(datetime.date.today().year)))
-    files = {"README.md": README_EN, "README.el.md": README_EL, "LICENSE": LICENSE_MIT,
-             ".gitignore": GITIGNORE, "requirements.txt": REQUIREMENTS}
-    for name, text in files.items():
-        (folder / name).write_text(fill(text), encoding="utf-8")
-    (folder / "data").mkdir(exist_ok=True)
-    (folder / "data" / ".gitkeep").touch()
-    print(f"Repository files written to {folder.resolve()}:")
-    for name in [*files, "data/.gitkeep"]:
-        print(f"  - {name}")
-    print("\nNext: put equity_portfolio_analysis.py in this folder, then\n"
-          "  git init && git add . && git commit -m 'Initial commit' && git push")
-
-
 # =============================================================================== CLI
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Equity portfolio analysis toolkit.")
@@ -720,11 +532,6 @@ def main(argv=None) -> int:
     g.add_argument("--data", type=Path, help="Excel file with sheets STOCKS, market_cap, returns")
     g.add_argument("--demo", action="store_true", help="run on generated synthetic data")
     g.add_argument("--selftest", action="store_true", help="run built-in sanity tests")
-    g.add_argument("--init-repo", action="store_true",
-                   help="write README (EN+EL), LICENSE, .gitignore, requirements.txt for GitHub")
-    ap.add_argument("--author", default="Zisis", help="name used in README/LICENSE (with --init-repo)")
-    ap.add_argument("--repo-url", default="https://github.com/YOUR-USERNAME/equity-portfolio-analysis.git",
-                    help="GitHub URL used in the README (with --init-repo)")
     ap.add_argument("--out", type=Path, default=Path("results"), help="output directory (default: results)")
     ap.add_argument("--rf", type=float, default=Config.rf_annual, help="annual risk-free rate (default 0.03)")
     ap.add_argument("--n-stocks", type=int, default=Config.n_stocks)
@@ -737,9 +544,6 @@ def main(argv=None) -> int:
     logging.basicConfig(level=logging.DEBUG if a.verbose else logging.INFO, format="%(levelname)s | %(message)s")
     if a.selftest:
         selftest()
-        return 0
-    if a.init_repo:
-        init_repo(Path("."), a.author, a.repo_url)
         return 0
 
     cfg = Config(rf_annual=a.rf, n_stocks=a.n_stocks, window_years=a.window_years,
