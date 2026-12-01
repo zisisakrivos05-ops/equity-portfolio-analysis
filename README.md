@@ -68,6 +68,11 @@ python -m pytest
 The tests run the built-in checks (OLS, portfolio weights, no look-ahead, momentum window, GRS) and the full
 pipeline on synthetic data. They also run automatically on GitHub Actions on every push.
 
+## Related projects
+
+- [**capm-beta-analysis**](https://github.com/zisisakrivos05-ops/capm-beta-analysis): the single-stock version of the CAPM regressions used here, with OLS written from scratch and 45 hypothesis tests.
+- [**ecb-greek-banks-event-study**](https://github.com/zisisakrivos05-ops/ecb-greek-banks-event-study): an event study of how Greek bank stocks, as individual stocks and as an equal-weighted portfolio, react to ECB rate decisions.
+
 ## License
 
 MIT
